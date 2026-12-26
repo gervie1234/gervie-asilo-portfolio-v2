@@ -4,6 +4,7 @@ A minimalist, responsive portfolio for Gervie Asilo, built with React and Vite.
 
 ## Highlights
 
+- Optional walkable studio at `/studio`, built with Three.js and loaded on demand
 - Responsive profile, projects, experience, impact, stack, and contact sections
 - Dedicated projects and tech stack pages
 - Light and dark themes with a circular reveal transition
@@ -20,6 +21,16 @@ React, Vite, JavaScript, CSS, Node.js, .NET, PHP, MySQL, and modern AI-assisted 
 npm install
 npm run dev
 ```
+
+## Interactive studio
+
+Choose **Switch to interactive 3D** in the sidebar or **Explore 3D** on mobile. Use WASD, the arrow keys, the joystick, or click or tap the floor to walk. Selecting a station walks to it and opens its contents. Press E near a station to open it, or use the index to go directly to a section. Escape closes a panel or cancels a walk.
+
+The camera moves to the selected object. Use the left and right arrows, swipe, or select the page counter to browse. Select a print for a closer look. A URL such as `/studio?view=designs` opens an exhibit directly.
+
+The studio uses the regular portfolio’s public CMS data. On a failed feed request only, the gallery shows the separate Sole District PH studio prints bundled in `public/designs`, and the workstation shows the home page’s engineering highlights. A successful empty collection stays empty. No cached project cards or case studies are served. Without WebGL the same sections remain accessible from the index.
+
+Run `node --test tests/studio-paths.test.mjs` to check collisions and routes between stations.
 
 ## Production build
 

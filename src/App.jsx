@@ -11,6 +11,8 @@ import AimLabPage from "./AimLabPage";
 import StackClimberPage from "./StackClimberPage";
 import BackendPreloader from "./BackendPreloader";
 import { groupDesigns } from "./designCollections";
+import Studio from "./studio/Studio";
+import "./studio/switch.css";
 
 const navItems = [
   { id: "profile", label: "Profile", icon: "user" },
@@ -23,7 +25,7 @@ const navItems = [
   { id: "contact", label: "Contact", icon: "mail" },
 ];
 
-const appPagePaths = new Set(["/", "/stack", "/contact", "/projects", "/designs", "/playground", "/aim-lab", "/stack-climber"]);
+const appPagePaths = new Set(["/", "/studio", "/stack", "/contact", "/projects", "/designs", "/playground", "/aim-lab", "/stack-climber"]);
 
 function isAppPagePath(pathname) {
   return appPagePaths.has(pathname) || /^\/projects\/[^/]+$/.test(pathname);
@@ -404,6 +406,11 @@ function Icon({ name, size = 17 }) {
   };
 
   const paths = {
+    cube: <><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10" /><path d="m7.5 4.5 9 5" /></>,
+    back: <path d="M20 12H4m7-7-7 7 7 7" />,
+    plus: <path d="M5 12h14M12 5v14" />,
+    minus: <path d="M5 12h14" />,
+    focus: <><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></>,
     user: <><circle cx="12" cy="8" r="3.5" /><path d="M5.5 20c.7-4 2.9-6 6.5-6s5.8 2 6.5 6" /></>,
     layers: <><path d="m12 3-9 5 9 5 9-5-9-5Z" /><path d="m3 12 9 5 9-5M3 16l9 5 9-5" /></>,
     image: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path d="m4 17 5-5 4 4 2-2 5 5" /></>,
@@ -623,6 +630,9 @@ function Sidebar({ profile, activeSection, open, setOpen, theme, toggleTheme, so
     <>
       <header className="mobile-header">
         <a className="brand" href={isSecondaryPage ? "/" : "#profile"}>{profile.name.toUpperCase()}</a>
+        <a className="studio-switch" href="/studio" onClick={closeThenNavigate} aria-label="Switch to interactive 3D">
+          <Icon name="cube" size={16} /> Explore 3D
+        </a>
         <button className="icon-button" onClick={() => setOpen(!open)} aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open}>
           <Icon name={open ? "close" : "menu"} size={20} />
         </button>
@@ -639,6 +649,10 @@ function Sidebar({ profile, activeSection, open, setOpen, theme, toggleTheme, so
           <p className="sidebar-caption">{profile.headline.toUpperCase()}<br />{profile.location.toUpperCase()}</p>
         </div>
 
+        <a className="studio-switch" href="/studio" onClick={closeThenNavigate}>
+          <Icon name="cube" size={20} />
+          Switch to interactive 3D
+        </a>
         <nav aria-label="Main navigation">
           <p className="nav-label">INDEX</p>
           {navItems.map((item, index) => {
@@ -745,6 +759,7 @@ function App() {
   const projectSlug = projectDetailsMatch ? decodeURIComponent(projectDetailsMatch[1]) : "";
   const isProjectDetailsPage = Boolean(projectSlug);
   const isStackPage = normalizedPath === "/stack";
+  const isStudio = normalizedPath === "/studio";
   const isContactPage = normalizedPath === "/contact";
   const isProjectsPage = normalizedPath === "/projects" || isProjectDetailsPage;
   const isDesignsPage = normalizedPath === "/designs";
@@ -839,7 +854,7 @@ useEffect(() => {
       scrollToRoute(nextUrl);
     };
 
-    if (!pageChanged || prefersReducedMotion || rootElement.hasAttribute("data-theme-transitioning")) {
+    if (!pageChanged || (currentUrl.pathname === "/studio" && nextUrl.pathname === "/studio") || prefersReducedMotion || rootElement.hasAttribute("data-theme-transitioning")) {
       commitNavigation();
       return;
     }
@@ -1001,7 +1016,7 @@ useEffect(() => {
   }, [navigateTo]);
 
   useEffect(() => {
-    if (isStackPage || isContactPage || isProjectsPage || isDesignsPage || isPlaygroundPage) return undefined;
+    if (isStudio || isStackPage || isContactPage || isProjectsPage || isDesignsPage || isPlaygroundPage) return undefined;
 
     const sections = navItems
       .map(({ id }) => document.getElementById(id === "stack" ? "stack-preview" : id))
@@ -1017,7 +1032,28 @@ useEffect(() => {
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, [isStackPage, isContactPage, isProjectsPage, isDesignsPage, isPlaygroundPage]);
+  }, [isStudio, isStackPage, isContactPage, isProjectsPage, isDesignsPage, isPlaygroundPage]);
+
+  if (isStudio) {
+    return (
+      <Studio
+        Icon={Icon}
+        profile={profile}
+        socialLinks={socialLinks}
+        projects={projects}
+        projectsState={projectsState}
+        designs={designs}
+        designsState={designsState}
+        studioPrints={designVisualDefaults}
+        workHistory={workHistory}
+        careerImpact={careerImpact}
+        coreStack={coreStack}
+        view={routeUrl.searchParams.get("view")}
+        selection={routeUrl.searchParams.get("item")}
+        navigate={navigateTo}
+      />
+    );
+  }
 
   if (isStackPage || isContactPage || isProjectsPage || isDesignsPage || isPlaygroundPage) {
     const activePage = isStackPage ? "stack" : isContactPage ? "contact" : isProjectsPage ? "projects" : isDesignsPage ? "designs" : "playground";
